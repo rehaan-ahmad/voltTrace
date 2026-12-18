@@ -11,8 +11,12 @@ from .model import Observer
 from .pack import SCENARIOS, simulate
 
 
-def replay(d, cell, start, stress):
-    initial = start / 100 - (0.1 if stress else 0)
+def replay(d, cell, start, stress, *, offset=None, bias=None):
+    if offset is None:
+        offset = -0.1 if stress else 0.0
+    if bias is None:
+        bias = 0.025 if stress else 0.0
+    initial = start / 100 + offset
     ekf = Observer(cell, initial, 25.0)
     cc = initial
     free = ekf.x.copy()
@@ -23,7 +27,7 @@ def replay(d, cell, start, stress):
     ):
         dt = t - last
         last = t
-        im = i + (0.025 if stress else 0)
+        im = i + bias
         cc -= im * dt / (cell.ah * 3600)
         row = ekf.update(dt, im, 25.0, v)
         for col in ["core", "skin"]:

@@ -981,7 +981,7 @@
         slider("tc", "Core (°C)", 10, 50, 35, 1) +
         slider("ts", "Surface (°C)", 10, 50, 32, 1) +
         '<p id="therm"></p></div>' +
-        '<div class="card"><h2>04 &nbsp; One EKF correction</h2><p>Scalar illustration with known RC voltage and resistance. Raising sensor uncertainty reduces the correction. The production of replay scores uses the full covariance matrix.</p>' +
+        '<div class="card"><h2>04 &nbsp; One EKF correction</h2><p>Scalar illustration with known RC voltage and resistance. Raising sensor uncertainty reduces the correction. The replay uses the full covariance matrix.</p>' +
         slider("noise", "Voltage uncertainty (mV)", 1, 60, 12, 1) +
         slider("res", "Voltage innovation (mV)", -60, 60, 15, 1) +
         '<div id="corr"></div><p id="gain"></p></div>' +
@@ -1035,7 +1035,7 @@
       const { volts: v, knots: x, r0, r1, tau, rcs, rsa, cc, cs } = D.cell;
       let a = Math.max(
         1,
-        x.findIndex((y) => y >= z / 100),
+        x.findIndex((y) => y > z / 100),
       );
       if (z === 80) a = x.length - 1;
       let slope = (v[a] - v[a - 1]) / (x[a] - x[a - 1]),
