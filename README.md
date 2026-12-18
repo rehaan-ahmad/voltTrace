@@ -4,7 +4,7 @@
 
 **Battery state estimation for a simulated 800 V electric vehicle**
 
-[**Launch live simulator ↗**](https://rehaan-ahmad.github.io/voltTrace/simulator.html#recovery) · [Explore all eight scenarios](https://rehaan-ahmad.github.io/voltTrace/#runs)
+[**Launch live simulator ↗**](https://volt-trace-one.vercel.app/simulator.html#recovery) · [Explore all eight scenarios](https://volt-trace-one.vercel.app/#runs)
 
 [Run the demo](#run-the-demo) · [Compare the results](#compare-the-results) · [Read the study](docs/STUDY.md) · [See the equations](docs/MODEL.md)
 
