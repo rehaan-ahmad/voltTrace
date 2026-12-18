@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoltTrace | EV battery simulation lab</title>
+<meta name="description" content="Explore an 800 V battery simulation. Compare two charge gauges, inspect 12 module temperatures and replay eight driving conditions.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#091719;color:#f0f8f6;font:16px/1.55 system-ui,sans-serif}
+header,main,footer{width:min(1180px,90%);margin:auto}
+header,nav,footer,.row,.brand{display:flex;align-items:center;justify-content:space-between;gap:20px}
+header,footer{padding:24px 0;font-size:14px}
+.brand{font-size:22px;letter-spacing:-1px;font-weight:750;gap:10px}
+a{color:inherit;text-decoration:none}
+a:hover,small,b{color:#7af3ca}
+section,footer{border-top:1px solid #2b4144}
+section{padding:64px 0}
+.hero,.study{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:6%}
+.hero{padding:clamp(42px,7vw,100px) 0}
+h1,h2{font-weight:600;letter-spacing:-.055em;line-height:1.06;margin:20px 0}
+h1{font-size:clamp(48px,5.8vw,82px)}
+h2{font-size:clamp(32px,3.5vw,48px)}
+p,footer,nav{color:#b2c8c9}
+p{max-width:51ch}
+small,.row,output{font:13px/1.6 ui-monospace,monospace}
+small{letter-spacing:1.5px;text-transform:uppercase}
+.cta{display:inline-block;background:#7af3ca;color:#092822;border-radius:8px;font-weight:700;padding:15px 22px;margin-top:16px}
+.cta:hover{background:white;color:#092822}
+figure{margin:0;border:1px solid #335258;border-radius:20px;padding:5%;background:radial-gradient(ellipse at center,#224849,#102528 75%)}
+#pack{width:100%;display:block}
+input{width:100%;accent-color:#7af3ca;cursor:pointer;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:36px}
+.grid a{background:#112629;border:1px solid #2a4346;padding:22px;border-radius:12px;font-size:19px;font-weight:600}
+.grid a:hover{border-color:#7af3ca}
+.grid p{font-size:15px;font-weight:400;margin:8px 0}
+.grid b{float:right}
+table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+th,td{padding:16px 6px;border-bottom:1px solid #335258}
+th:first-child{text-align:left}
+caption{text-align:left;color:#b2c8c9;font-size:14px}
+@media(max-width:880px){.hero,.study{grid-template-columns:1fr;gap:36px}.grid{grid-template-columns:1fr 1fr}header,footer{flex-wrap:wrap}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}nav{width:100%}.row,small{font-size:11px}section{padding:40px 0}}
+</style>
+<header>
+<div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#7af3ca"/><path d="M6 12L15 29L23 11M17 29L25 12L29 21H35" fill="none" stroke="#092822" stroke-width="3.3"/></svg>VoltTrace</div>
+<nav><a href="#runs">Scenarios</a><a href="#research">Research</a><a href="https://github.com/rehaan-ahmad/voltTrace">GitHub ↗</a></nav>
+</header>
+<main>
+<section class="hero">
+<div>
+<small>800 V class / EV battery lab</small>
+<h1>Two gauges.<br>One battery.</h1>
+<p>Both gauges start at 66%. One second later, they disagree by almost 10 percentage points. Replay the drive to see how voltage changes the estimate.</p>
+<a class="cta" href="simulator.html#recovery">Launch simulator &nbsp; →</a>
+</div>
+<figure>
+<div class="row"><small>Module cores / °C</small><span>SIM &nbsp; 216s50p</span></div>
+<svg id="pack" viewBox="0 0 510 306" role="img" aria-label="Estimated core temperatures for twelve simulated modules"></svg>
+<div class="row"><label for="time">Recovery · <output id="clock"></output></label><output id="power"></output></div>
+<input type="range" min="1" max="1200" value="732" id="time" aria-label="Replay time in seconds">
+<div class="row"><span>00:01</span><span>Drag to replay</span><span>20:00</span></div>
+</figure>
+</section>
+<section id="runs">
+<small>01 / Simulator</small>
+<h2>Choose a test drive</h2>
+<p>Each replay covers 20 simulated minutes. Select a point on a chart to inspect the pack. Open Model lab to change the current.</p>
+<div class="grid">
+<a href="simulator.html#nominal"><b>↗</b>Nominal<p>Start with correct inputs at 25 °C.</p></a>
+<a href="simulator.html#recovery"><b>↗</b>Recovery<p>Start 10 percentage points low.</p></a>
+<a href="simulator.html#cold"><b>↗</b>Cold start<p>Reduce the ambient temperature to 0 °C.</p></a>
+<a href="simulator.html#hot"><b>↗</b>Hot start<p>Raise the ambient temperature to 45 °C.</p></a>
+<a href="simulator.html#dropout"><b>↗</b>Sensor loss<p>Lose voltage and surface readings for 120 seconds.</p></a>
+<a href="simulator.html#aging"><b>↗</b>Aging<p>Reduce cell capacity to 86%.</p></a>
+<a href="simulator.html#cooling"><b>↗</b>Cooling fault<p>Double the thermal resistance to ambient air.</p></a>
+<a href="simulator.html#overload"><b>↗</b>Overload<p>Request 2.5 times the usual power.</p></a>
+</div>
+</section>
+<section class="study" id="research">
+<div><small>02 / Cell research</small><h2>When does voltage help?</h2>
+<p>On six CALCE cell tests, the Coulomb counter gave the smaller error with clean inputs. The extended Kalman filter (EKF) gave the smaller error with a current bias or an incorrect starting charge.</p>
+<p>These results use laboratory cell records. The 12-module pack is a simulation.</p>
+<a href="https://github.com/rehaan-ahmad/voltTrace/blob/main/docs/STUDY.md"><b>Read the study ↗</b></a> &nbsp; <a href="https://github.com/rehaan-ahmad/voltTrace/blob/main/docs/MODEL.md">Model equations ↗</a></div>
+<table><caption>Mean charge RMSE in percentage points · Lower is better</caption>
+<thead><tr><th>Input error</th><th>EKF</th><th>Coulomb</th></tr></thead>
+<tbody>
+<tr><th>None</th><td>0.409</td><td><b>0.081</b></td></tr>
+<tr><th>+25 mA</th><td><b>0.506</b></td><td>1.658</td></tr>
+<tr><th>−10 points</th><td><b>0.417</b></td><td>9.846</td></tr>
+<tr><th>Both</th><td><b>0.511</b></td><td>11.029</td></tr>
+</tbody></table>
+</section>
+</main>
+<footer><span>VoltTrace · <a href="https://github.com/rehaan-ahmad">Rehaan Ahmad</a></span><span>Research and training only · Python / NumPy / SciPy</span><a href="https://github.com/rehaan-ahmad/voltTrace/blob/main/docs/SOURCES.md">Data sources ↗</a></footer>
+<script>
+const frames = /*FRAMES*/[];
+const slider = document.getElementById('time');
+function render() {
+  const [t,kw,...temps] = frames[slider.value-1];
+  document.getElementById('clock').value = [Math.floor(t/60), t%60].map(v=>String(v).padStart(2,'0')).join(':');
+  document.getElementById('power').value = kw.toFixed(1)+' kW';
+  document.getElementById('pack').innerHTML = temps.map((temp,i)=>{
+    const x=16+(i%4)*122, y=20+Math.floor(i/4)*92;
+    const hue=Math.max(20,170-(temp-25)*7);
+    return `<g transform="translate(${x} ${y})">
+      <rect y="6" width="112" height="78" rx="9" fill="#08171a"/>
+      <rect width="112" height="78" rx="9" fill="hsl(${hue},64%,71%)"/>
+      <path d="M80 15h20m-10 -5v10" stroke="#183438" stroke-width="2"/>
+      <text x="12" y="22" font-size="14" fill="#183438">M${String(i+1).padStart(2,'0')}</text>
+      <text x="12" y="60" font-size="31" font-weight="600" fill="#091719">${temp.toFixed(1)}°</text></g>`;
+  }).join('');
+}
+slider.oninput=render;
+render();
+</script>
+</html>
