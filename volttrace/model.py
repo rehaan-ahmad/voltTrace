@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from math import exp
+
 import numpy as np
 
 
@@ -151,16 +152,16 @@ class Observer:
         self.x[0] = np.clip(self.x[0], self.cell.knots[0], self.cell.knots[-1])
         if not np.isfinite(self.x).all():
             raise ArithmeticError("Invalid filter state")
-        return dict(
-            soc=self.x[0],
-            vp=self.x[1],
-            core=self.x[2],
-            skin=self.x[3],
-            prior=xp[0],
-            pred_v=yp[0],
-            innovation=residual[0],
-            gain=kg,
-            nis=nis,
-            sigma=np.sqrt(self.p[0, 0]),
-            channels=int(valid.sum()),
-        )
+        return {
+            "soc": self.x[0],
+            "vp": self.x[1],
+            "core": self.x[2],
+            "skin": self.x[3],
+            "prior": xp[0],
+            "pred_v": yp[0],
+            "innovation": residual[0],
+            "gain": kg,
+            "nis": nis,
+            "sigma": np.sqrt(self.p[0, 0]),
+            "channels": int(valid.sum()),
+        }

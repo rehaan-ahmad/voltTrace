@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from urllib.request import urlopen
 from zipfile import ZipFile
+
 import numpy as np
 import pandas as pd
 from scipy.io import loadmat
@@ -52,12 +53,12 @@ def calce(folder, profile, start):
     stop = np.flatnonzero(soc < 0.05)[0]
     x = (
         pd.DataFrame(
-            dict(
-                time=t - t[0],
-                current=-d["Current(A)"].to_numpy(),
-                voltage=d["Voltage(V)"].to_numpy(),
-                reference=soc,
-            )
+            {
+                "time": t - t[0],
+                "current": -d["Current(A)"].to_numpy(),
+                "voltage": d["Voltage(V)"].to_numpy(),
+                "reference": soc,
+            }
         )
         .iloc[:stop]
         .copy()
@@ -96,12 +97,12 @@ def oxford(folder, cycle):
         return np.interp(t, a[:, 0], a[:, c])
 
     return pd.DataFrame(
-        dict(
-            time=t,
-            current=-interp(vc, 1),
-            voltage=interp(vc, 2),
-            surface=interp(temp, 1),
-            target=interp(temp, 2),
-            ambient=interp(temp, 3),
-        )
+        {
+            "time": t,
+            "current": -interp(vc, 1),
+            "voltage": interp(vc, 2),
+            "surface": interp(temp, 1),
+            "target": interp(temp, 2),
+            "ambient": interp(temp, 3),
+        }
     )

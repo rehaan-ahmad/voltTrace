@@ -1,12 +1,14 @@
 """Identify an effective cell map from DST and an independent Oxford heat model."""
 
-from dataclasses import asdict, dataclass
 import json
+from dataclasses import asdict, dataclass
 from pathlib import Path
+
 import numpy as np
 from scipy.optimize import least_squares, lsq_linear
-from .model import Cell, correct
+
 from .data import calce, oxford
+from .model import Cell, correct
 
 
 def fit_cell(d):
@@ -141,17 +143,17 @@ def heat_observer(d, thermal):
             np.array([[0.12**2]]),
         )
         rows.append(
-            dict(
-                time=t,
-                current=i,
-                ambient=ta,
-                surface=skin,
-                core=x[0],
-                skin=x[1],
-                heat=q,
-                open_core=c,
-                nis=nis,
-            )
+            {
+                "time": t,
+                "current": i,
+                "ambient": ta,
+                "surface": skin,
+                "core": x[0],
+                "skin": x[1],
+                "heat": q,
+                "open_core": c,
+                "nis": nis,
+            }
         )
     out = pd.DataFrame(rows)
     out["target"] = d.target.to_numpy()[1:]
@@ -161,7 +163,7 @@ def heat_observer(d, thermal):
 def fit(folder):
     cell = fit_cell(calce(folder, "DST", 80))
     heat = fit_heat(oxford(folder, 1))
-    return dict(cell=asdict(cell), thermal=asdict(heat))
+    return {"cell": asdict(cell), "thermal": asdict(heat)}
 
 
 def parameters(path=None):
