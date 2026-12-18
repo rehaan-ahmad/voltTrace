@@ -1,86 +1,128 @@
+<div align="center">
+
 # VoltTrace
 
-**Battery state estimation for an 800 V class EV simulation**  
-Python · NumPy · SciPy · Extended Kalman filtering · Experimental cell data
+**Battery state estimation for a simulated 800 V electric vehicle**
 
-How quickly can voltage measurements correct a battery gauge that starts ten percentage points low? VoltTrace compares a physics-based observer with Coulomb counting, checks core temperature against a separate laboratory dataset and replays high-power acceleration and regenerative braking in a simulated 12-module pack.
+[Run the demo](#run-the-demo) · [Compare the results](#compare-the-results) · [Read the study](docs/STUDY.md) · [See the equations](docs/MODEL.md)
 
-![VoltTrace showing the charge estimate, module temperatures, bus power and synchronised plots](docs/assets/dashboard.png)
+</div>
 
-[Run the project](#quick-start) · [Research results](docs/STUDY.md) · [Model equations](docs/MODEL.md) · [Data and reproduction](docs/REPRODUCE.md) · [Portfolio notes](docs/PORTFOLIO.md)
+## Both gauges start at 66%. What happens in one second?
 
-## What the measurements show
+The simulated battery has about **76%** charge. Both gauges start 10 percentage points too low.
 
-| Evaluation | EKF RMSE | Baseline RMSE |
-|---|---:|---:|
-| CALCE, clean start and current | 0.409 pp | 0.081 pp · Coulomb |
-| CALCE, initial −10 pp and +25 mA | 0.511 pp | 11.029 pp · Coulomb |
-| Oxford HEV 2, core thermocouple | 0.402 °C | 0.343 °C · open loop |
+| First second of the demo | State of charge |
+|:---|---:|
+| Simulated battery | **75.89%** |
+| Gauge with voltage feedback | **75.46%** |
+| Coulomb counter | **65.91%** |
 
-The charge scores average six held-out run RMSEs equally. The CALCE reference is a charge-counter proxy, so clean integration has a built-in advantage. The EKF recovered from the injected faults. Surface feedback made the Oxford thermal estimate less accurate on this test. See the [error analysis](docs/STUDY.md) for the conditions behind each number.
+The battery supplies 245 kW during this second. Why does one gauge show an increase in charge?
 
-**Evidence boundary.** CALCE and Oxford are separate cell experiments. The joint four-state observer runs on a simulated 216s50p pack. No physical high-voltage pack was tested. This project is for research and teaching only.
+![VoltTrace dashboard with charge estimates, temperatures for 12 modules, and power during acceleration and braking](docs/assets/dashboard.png)
 
-## Quick start
+**The gauge corrects its initial error.** The Coulomb counter uses current to calculate the change in charge. It has no independent measurement to correct its starting value.
 
-Use Python 3.12. Run from the project root.
+The extended Kalman filter (EKF) also predicts the battery voltage. The measured voltage is higher than the prediction. The EKF uses this difference to increase its charge estimate.
 
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -c constraints-py312.txt .
-python -m volttrace demo
-```
+> [!NOTE]
+> These values come from the recovery simulation. The time necessary to correct an error depends on the test conditions.
 
-On Windows use `py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1` in PowerShell. After installation the demo needs no network. Open `runs/demo/dashboard.html` in a browser. Press **Play**, choose a point in a chart, then open **Model lab** to change current and inspect the RC voltage drop.
+## Run the demo
 
-## Reproduce the research run
+Use Python 3.12. Open a terminal in the project directory.
+
+1. Create a virtual environment.
+
+   ```bash
+   python3.12 -m venv .venv
+   ```
+
+2. Activate the virtual environment.
+
+   ```bash
+   source .venv/bin/activate
+   ```
+
+   On Windows, use `py -3.12` in step 1. In PowerShell, use `.venv\Scripts\Activate.ps1` in step 2.
+
+3. Install VoltTrace and its dependencies.
+
+   ```bash
+   python -m pip install -c constraints-py312.txt .
+   ```
+
+4. Start the simulation.
+
+   ```bash
+   python -m volttrace demo
+   ```
+
+5. Open `runs/demo/dashboard.html` in a browser.
+
+The dashboard works offline. To check the first second, open `runs/demo/pack-recovery.csv`. Multiply the values in `reference`, `soc`, and `cc` by 100.
+
+### Try a sensor failure
+
+1. Run the three simulations.
+
+   ```bash
+   python -m volttrace demo --scenario nominal --scenario cooling --scenario dropout --out runs/faults
+   ```
+
+2. Open `runs/faults/dashboard.html`.
+3. Select **Pack · dropout**.
+4. Examine the interval from 301 to 420 seconds.
+
+The filter still uses the measured current. It receives no voltage or surface temperature measurements during this interval. The innovation field stays blank because the filter cannot compare measured values with predictions.
+
+## Compare the results
+
+**Which gauge gives the smaller error?** With correct inputs, the Coulomb counter does. With either fault, the EKF does.
+
+The table gives the mean root mean square error (RMSE) for six CALCE test runs. Each run has the same weight. Charge errors are in percentage points. **Bold values** indicate the smaller error in each test.
+
+| Initial charge error | Current sensor bias | EKF | Coulomb counter |
+|---:|---:|---:|---:|
+| 0 | 0 mA | 0.409 | **0.081** |
+| 0 | +25 mA | **0.506** | 1.658 |
+| −10 | 0 mA | **0.417** | 9.846 |
+| −10 | +25 mA | **0.511** | 11.029 |
+
+The laboratory charge reference also uses current measurements. This gives the Coulomb counter an advantage when the inputs are correct.
+
+### Does feedback also improve the temperature estimate?
+
+In the separate Oxford HEV 2 test, surface temperature feedback increased the error. The open-loop model had an RMSE of **0.343 °C**. The thermal EKF had an RMSE of **0.402 °C**. A thermocouple measured the cell core temperature for this comparison.
+
+> [!IMPORTANT]
+> CALCE and Oxford used different cells. The 12-module battery pack exists only in the simulation. No physical pack tests took place. Use VoltTrace for research and training only.
+
+## Reproduce the study
+
+Use the virtual environment from the demo. The first command downloads five archives (approximately 29 MiB). VoltTrace checks the SHA-256 value of each archive.
 
 ```bash
 python -m volttrace fetch
 python -m volttrace study --refit
 python -m volttrace.ablation
 python -m unittest discover -s tests -v
+python scripts/check_results.py
 ```
 
-The fetch command downloads five SHA-256-verified archives (~29 MiB). The study writes the 26-run dashboard, full CSV traces, figures and scores under `runs/study/`. The ablation command independently varies current bias and initial error using the bundled fit. The [reference scores](results/scores.csv) and [fitted parameters](volttrace/fit.json) are tracked. Raw data stay local.
+Open `runs/study/dashboard.html` to examine all 26 runs. Use the CSV files in the same directory for exact sample times.
 
-## How it works
-
-```mermaid
-flowchart TD
-  A["CALCE DST 80"] --> B["Fit 1-RC voltage model"]
-  B --> C["Replay held-out cell runs"]
-  B --> D["Simulate 12 modules"]
-  E["Power requests and limits"] --> D
-  D --> F["Joint EKF per module"]
-  G["Oxford HEV 1"] --> H["Fit separate heat model"]
-  H --> I["HEV 2 thermal EKF"]
-  C --> J["Compare against charge counters"]
-  F --> K["Compare against simulated states"]
-  I --> L["Compare against core sensor"]
-  J --> M["Scores and offline dashboard"]
-  K --> M
-  L --> M
-```
-
-| Component | Implementation |
+| To examine | Open |
 |---|---|
-| Electrical and thermal dynamics, analytic Jacobians, Joseph update | [model.py](volttrace/model.py) |
-| Archive verification and time alignment | [data.py](volttrace/data.py) |
-| Parameter identification and independent thermal observer | [calibrate.py](volttrace/calibrate.py) |
-| Power dispatch, regenerative braking, ageing and sensor loss | [pack.py](volttrace/pack.py) |
-| Baselines, metrics and controlled experiments | [evaluate.py](volttrace/evaluate.py) · [ablation.py](volttrace/ablation.py) |
-| Scientific figures and standalone browser app | [report.py](volttrace/report.py) · [template.html](volttrace/template.html) |
+| Test conditions and limits | [Research report](docs/STUDY.md) · [Reproduction guide](docs/REPRODUCE.md) |
+| Reference errors | [26 runs](results/scores.csv) · [24 fault comparisons](results/ablation.csv) |
+| Cell model and filter | [Equations](docs/MODEL.md) · [Model code](volttrace/model.py) · [Calibration](volttrace/calibrate.py) |
+| Pack simulation and tests | [Power and temperature](volttrace/pack.py) · [Error calculations](volttrace/evaluate.py) · [Fault tests](volttrace/ablation.py) |
+| Dashboard | [Report generator](volttrace/report.py) · [Browser interface](volttrace/template.html) |
 
-## Explore a failure case
+### Data sources
 
-```bash
-python -m volttrace demo --scenario nominal --scenario cooling --scenario dropout --out runs/faults
-```
+The electrical data come from [University of Maryland CALCE](https://calce.umd.edu/data%20II). [Zheng et al.](https://doi.org/10.1016/j.apenergy.2016.09.010) describe the experiments. [Richardson and Howey](https://doi.org/10.1109/TSTE.2015.2420375) provide the thermal data.
 
-In **cooling**, compare the estimated core with the open-loop model as heat rejection slows. In **dropout**, inspect 301–420 seconds. The filter propagates the model while innovations are unavailable. A blank innovation is different from a perfect prediction.
-
-## Attribution
-
-The electrical experiments use [University of Maryland CALCE](https://calce.umd.edu/data%20II), described by [Zheng et al.](https://doi.org/10.1016/j.apenergy.2016.09.010). Thermal records come from [Richardson and Howey](https://doi.org/10.1109/TSTE.2015.2420375). See [sources and notices](docs/SOURCES.md) before redistributing work. [Contributing](CONTRIBUTING.md) explains verification and release conventions.
+Read the [source notices](docs/SOURCES.md) before you distribute data. See the [contribution guide](CONTRIBUTING.md) for project checks.
