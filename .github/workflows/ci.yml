@@ -14,7 +14,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install . ruff
-      - run: ruff check --select E4,E7,E9,F,I volttrace tests
+      - run: ruff check --select E4,E7,E9,F,I volttrace tests scripts
       - run: python -m unittest discover -s tests -v
       - run: volttrace demo --seconds 120
       - uses: actions/upload-artifact@v4
