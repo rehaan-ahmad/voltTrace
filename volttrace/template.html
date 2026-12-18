@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>VoltTrace • Battery estimation lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f1f4f3;
+      color: #172e33;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    header {
+      background: #fff;
+      border-bottom: 1px solid #dbe3e1;
+    }
+    main,
+    .bar {
+      max-width: 1320px;
+      padding: 0 4%;
+      margin: auto;
+    }
+    .bar,
+    .row,
+    nav,
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .bar {
+      min-height: 72px;
+    }
+    .brand {
+      font-size: 21px;
+      font-weight: 750;
+      letter-spacing: -1px;
+      gap: 9px;
+    }
+    .brand svg {
+      width: 34px;
+    }
+    button,
+    select {
+      color: inherit;
+      font: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      border: 1px solid #cbd6d3;
+      border-radius: 9px;
+      background: white;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #e3f4ef;
+    }
+    nav {
+      gap: 4px;
+    }
+    nav button {
+      background: none;
+      border: 0;
+      color: #647373;
+    }
+    nav .active,
+    #play {
+      background: #0c645d;
+      color: white;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(26px, 3.2vw, 40px);
+      letter-spacing: -0.045em;
+      line-height: 1.2;
+      margin: 5px 0 8px;
+    }
+    h2 {
+      font-size: 18px;
+      letter-spacing: -0.03em;
+    }
+    h3 {
+      font-size: 15px;
+    }
+    p,
+    small {
+      color: #54686b;
+    }
+    small {
+      font-size: 12px;
+    }
+    .over,
+    footer {
+      font:
+        600 11px/1.6 ui-monospace,
+        monospace;
+      letter-spacing: 1.5px;
+      color: #13756c;
+      text-transform: uppercase;
+    }
+    main {
+      padding-top: 30px;
+      padding-bottom: 40px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .card {
+      background: white;
+      border: 1px solid #d9e2e0;
+      border-radius: 16px;
+      padding: 21px;
+      min-width: 0;
+    }
+    .lead {
+      margin-bottom: 20px;
+    }
+    .lead p {
+      max-width: 720px;
+      font-size: 14px;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 16px;
+    }
+    .dark {
+      background: #102f35;
+      color: white;
+      border-color: #102f35;
+      position: relative;
+      overflow: hidden;
+    }
+    .dark small,
+    .dark p {
+      color: #b8d6d5;
+    }
+    .dark .over {
+      color: #77e1cc;
+    }
+    .dark svg {
+      display: block;
+      width: 100%;
+      height: 198px;
+      margin: 0 auto;
+    }
+    .cells {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .cells b {
+      display: block;
+      font-size: clamp(23px, 2.6vw, 35px);
+      letter-spacing: -0.05em;
+      margin: 5px 0 9px;
+      line-height: 1.15;
+    }
+    .cells i {
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 500;
+      color: #577272;
+      letter-spacing: 0;
+    }
+    .cells h3 {
+      font-size: 13px;
+      color: #476262;
+    }
+    .cells .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .seek {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 16px 0;
+      padding: 12px 16px;
+    }
+    .seek input {
+      min-width: 0;
+      flex: 1;
+    }
+    input {
+      accent-color: #007669;
+      cursor: pointer;
+    }
+    .seek b {
+      font: 600 13px monospace;
+    }
+    #play {
+      width: 80px;
+    }
+    .chart {
+      width: 100%;
+      display: block;
+      height: auto;
+      cursor: crosshair;
+    }
+    .keys {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      margin: 8px 0;
+    }
+    .keys span:before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 3px;
+      background: var(--c);
+      vertical-align: middle;
+      margin-right: 5px;
+    }
+    .note {
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    .wide {
+      grid-column: 1/-1;
+    }
+    .scroll {
+      overflow-x: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+      text-align: right;
+      font:
+        13px/1.5 ui-monospace,
+        monospace;
+      margin: 15px 0;
+    }
+    th,
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #e2e9e7;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    th {
+      font: 600 12px system-ui;
+      color: #516667;
+      background: #f2f5f4;
+    }
+    td button {
+      padding: 3px 6px;
+      border: none;
+      font: inherit;
+      color: #006e60;
+      text-decoration: underline;
+    }
+    tr:hover td {
+      background: #ebf7f4;
+    }
+    td button:hover {
+      background: none;
+    }
+    .lab input {
+      width: 100%;
+    }
+    .lab svg {
+      max-height: 210px;
+      width: 100%;
+    }
+    .lab p {
+      font-size: 14px;
+      margin: 8px 0;
+    }
+    .lab strong {
+      color: #007267;
+    }
+    .lab label {
+      display: block;
+      margin-top: 14px;
+    }
+    footer {
+      margin-top: 28px;
+      color: #587774;
+    }
+    select {
+      max-width: 100%;
+    }
+    .dark .tag {
+      background: #21464a;
+      font: 12px monospace;
+      padding: 5px 9px;
+      border-radius: 20px;
+      color: #98eedc;
+    }
+    @media (max-width: 820px) {
+      .bar {
+        padding-top: 15px;
+        padding-bottom: 10px;
+      }
+      .hero,
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .card {
+        padding: 15px;
+      }
+      .dark svg {
+        height: 169px;
+      }
+      .seek {
+        gap: 8px;
+      }
+      .seek small {
+        display: none;
+      }
+      nav {
+        order: 3;
+        width: 100%;
+      }
+      nav button {
+        font-size: 13px;
+        padding: 8px 9px;
+      }
+      .cells {
+        gap: 9px;
+      }
+      .cells b {
+        font-size: 24px;
+      }
+      main {
+        padding-top: 20px;
+      }
+      .keys {
+        gap: 8px;
+      }
+      #export {
+        font-size: 12px;
+      }
+      .bar nav {
+        justify-content: flex-start;
+        gap: 8px;
+      }
+    }
+  </style>
+  <header>
+    <div class="bar">
+      <div class="brand">
+        <svg viewBox="0 0 40 40">
+          <rect width="40" height="40" rx="11" fill="#0c645d" />
+          <path
+            d="M6 12L15 29L23 11M17 29L25 12L29 21H35"
+            fill="none"
+            stroke="#97f4d6"
+            stroke-width="3.3"
+          /></svg
+        >VoltTrace
+      </div>
+      <nav>
+        <button class="active" onclick="go(0)">Telemetry</button
+        ><button onclick="go(1)">Benchmarks</button
+        ><button onclick="go(2)">Model lab</button>
+      </nav>
+      <button id="export" onclick="download()">↓ Trace CSV</button>
+    </div>
+  </header>
+  <main>
+    <div id="root"></div>
+    <footer>
+      VoltTrace &nbsp; / &nbsp; 1.0.0 &nbsp; · &nbsp; Research software &nbsp; ·
+      &nbsp; Offline replay
+    </footer>
+  </main>
+  <script>
+    const D = /*PAYLOAD*/ null;
+    const $ = (id) => document.getElementById(id),
+      root = $("root"),
+      keys = Object.keys(D.results),
+      colors = ["#008375", "#dd692d", "#344f82", "#925489"];
+    let key = keys.includes("pack-recovery") ? "pack-recovery" : keys[0],
+      d,
+      r,
+      n,
+      index,
+      timer,
+      mode = 0,
+      charts,
+      pack,
+      thermal;
+    const fmt = (x, p = 2) => (Number.isFinite(x) ? x.toFixed(p) : "—"),
+      title = (k) => k.replace("pack-", "Pack · ").replaceAll("-", " · "),
+      clock = (t) =>
+        Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+    function go(m, k = key) {
+      clearInterval(timer);
+      timer = null;
+      mode = m;
+      key = k;
+      r = D.results[k];
+      d = D.series[k];
+      n = d.time.length;
+      index = Math.floor(0.61 * n);
+      pack = !!d.kw;
+      thermal = !!d.target && !pack;
+      document
+        .querySelectorAll("nav button")
+        .forEach((b, i) => b.classList.toggle("active", i === m));
+      $("export").style.visibility = m === 2 ? "hidden" : "visible";
+      $("export").innerText = m === 1 ? "↓ Scores CSV" : "↓ Trace CSV";
+      if (m === 0) telemetry();
+      if (m === 1) bench();
+      if (m === 2) lab();
+      window.scrollTo(0, 0);
+    }
+    function download() {
+      let text;
+      if (mode === 1)
+        text = [
+          "run,split,n,soc_pp,cc_pp,core_c,open_c,voltage_mv",
+          ...keys.map((k) => {
+            let a = D.results[k];
+            return [
+              k,
+              a.split,
+              a.n,
+              ...["soc_pp", "cc_pp", "core_c", "open_c", "voltage_mv"].map(
+                (f) => a[f]?.rmse,
+              ),
+            ].join(",");
+          }),
+        ].join("\n");
+      else
+        text = [
+          Object.keys(d).join(","),
+          ...d.time.map((t, i) =>
+            Object.values(d)
+              .map((a) => a[i])
+              .join(","),
+          ),
+        ].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+      a.download = mode === 1 ? "rmse.csv" : key + "-preview.csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    const info = {
+      nominal: "Clean initialization with sensor noise and module variation.",
+      recovery: "Charge starts 10 points low with a +25 mA cell current bias.",
+      cold: "0 °C ambient. The resistance law is illustrative outside 25 °C.",
+      hot: "45 °C ambient with simulated thermal derating.",
+      dropout: "Voltage and surface readings are withheld from 301 to 420 s.",
+      aging: "All plant capacities scale to 86% while observers retain 2 Ah.",
+      cooling: "Twice the thermal resistance to ambient slows heat rejection.",
+      overload:
+        "2.5× power requests expose current, voltage and thermal limits.",
+    };
+    function telemetry() {
+      const label = pack
+        ? "800 V pack replay"
+        : thermal
+          ? "Core temperature"
+          : "Cell charge estimation";
+      let note = pack
+        ? info[key.slice(5)]
+        : thermal
+          ? "Only surface temperature, current and ambient drive this two-state observer. The core sensor is reserved for scoring during replay."
+          : "The reference is an Arbin charge-counter proxy. " +
+            (key.endsWith("stress")
+              ? "Both methods start 10 points low and receive +25 mA bias."
+              : "Both methods use the protocol start and recorded current.");
+      charts = [];
+      function add(name, unit, lines, note) {
+        let id = charts.length;
+        charts.push({ lines, unit });
+        return (
+          '<div class="card"><div class="row"><h2>' +
+          name +
+          "</h2><small>" +
+          unit +
+          '</small></div><div class="keys" id="key' +
+          id +
+          '"></div><div id="plot' +
+          id +
+          '"></div><small>' +
+          note +
+          "</small></div>"
+        );
+      }
+      let html = "";
+      if (!thermal)
+        html += add(
+          "State of charge",
+          "%",
+          [
+            ["soc", "EKF", 100],
+            ["cc", "Coulomb", 100],
+            ["reference", pack ? "Plant" : "Proxy", 100],
+          ],
+          "RMSE in percentage points · EKF " +
+            fmt(r.soc_pp.rmse, 3) +
+            " / Coulomb " +
+            fmt(r.cc_pp.rmse, 3),
+        );
+      if (d.core)
+        html += add(
+          "Thermal response",
+          "°C",
+          [
+            ["core", "EKF"],
+            ["surface", "Surface"],
+            ["target", pack ? "Plant" : "Core sensor"],
+            ["open_core", "Open loop"],
+          ],
+          "Core RMSE · EKF " +
+            fmt(r.core_c.rmse, 3) +
+            " °C / open loop " +
+            fmt(r.open_c.rmse, 3) +
+            " °C",
+        );
+      if (pack)
+        html += add(
+          "Traction & braking",
+          "kW",
+          [
+            ["kw", "Delivered"],
+            ["demand", "Request"],
+          ],
+          "Negative power returns energy. " +
+            r.limited +
+            " one-second requests were limited.",
+        );
+      if (d.voltage)
+        html += add(
+          "Cell terminal voltage",
+          "V",
+          [
+            ["voltage", "Measured"],
+            ["pred_v", "Prior"],
+            ["free_v", "Free run"],
+          ],
+          "Prior uses previous corrections. Free run has no voltage feedback.",
+        );
+      html += add(
+        "Cell current",
+        "A",
+        [["current", "Input"]],
+        "Positive values discharge the cell. Negative values charge it.",
+      );
+      if (!thermal) {
+        d.error = d.soc.map((x, i) => (x - d.reference[i]) * 100);
+        html += add(
+          "Charge error",
+          "pp",
+          [
+            ["error", "EKF error"],
+            ["sigma", "1σ", 100],
+          ],
+          "Signed EKF error and predicted standard deviation. Pack values are module means.",
+        );
+        html += add(
+          "Voltage innovation",
+          "mV",
+          [["innovation", "Residual", 1000]],
+          "Measured voltage minus prediction before correction.",
+        );
+        html += add(
+          "RC polarisation",
+          "mV",
+          [["vp", "RC drop", 1000]],
+          "Polarisation persists after current changes and relaxes at rest.",
+        );
+        html += add(
+          "Kalman gain",
+          "fraction / V",
+          [["gain", "Charge gain"]],
+          "Voltage contribution to the charge correction per volt of innovation.",
+        );
+      }
+      if (d.heat)
+        html += add(
+          "Cell heating",
+          "W",
+          [["heat", "Heat"]],
+          "Irreversible heat increases under both current directions.",
+        );
+      html += add(
+        "Normalised innovation squared",
+        "unitless",
+        [["nis", "NIS"]],
+        "Mean " +
+          fmt(r.nis_mean, 3) +
+          " · compare with the number of observed channels. Large discrepancies warrant investigation.",
+      );
+      if (pack)
+        html += add(
+          "Bus voltage",
+          "V",
+          [["pack_v", "Bus"]],
+          "Start-of-interval loaded voltage. 800 V describes the nominal class.",
+        );
+      root.innerHTML =
+        '<div class="row lead"><div><div class="over">' +
+        (pack
+          ? "Simulated · 216s50p"
+          : thermal
+            ? "Oxford · " + r.split
+            : "CALCE · 25 °C · " + r.split) +
+        "</div><h1>" +
+        label +
+        "</h1><p>" +
+        note +
+        '</p></div><select aria-label="Experiment" onchange="go(0,this.value)">' +
+        keys
+          .map(
+            (k) =>
+              '<option value="' +
+              k +
+              '" ' +
+              (k === key ? "selected" : "") +
+              ">" +
+              title(k) +
+              "</option>",
+          )
+          .join("") +
+        '</select></div><div class="hero"><div class="card dark" id="graphic"></div><div class="cells" id="values"></div></div><div class="card seek"><button id="play" onclick="toggle()">Play</button><b id="stamp"></b><input aria-label="Replay position" type="range" min="0" max="' +
+        (n - 1) +
+        '" value="' +
+        index +
+        '" oninput="move(+this.value)"><b>' +
+        clock(d.time.at(-1)) +
+        '</b><small>min : sec</small></div><div class="grid">' +
+        html +
+        '</div><p class="note">Select a point on any plot to inspect that time across all panels. The displayed CSV and plots include ' +
+        n +
+        " samples. Scores use all " +
+        r.n.toLocaleString("en-US") +
+        " updates. " +
+        (pack
+          ? "The map shows module estimates. Power is sampled at dispatch, states at interval end."
+          : thermal
+            ? "Source · Richardson & Howey, Oxford, HEV records."
+            : "Source · CALCE INR 18650-20R, Zheng et al. (2016).") +
+        "</p>";
+      charts.forEach((c, j) => draw(j));
+      move(index);
+    }
+    function draw(j) {
+      let { lines } = charts[j],
+        vals = lines.flatMap(([k, l, s = 1]) =>
+          d[k].filter(Number.isFinite).map((v) => v * s),
+        );
+      let min = vals.length ? Math.min(...vals) : 0,
+        max = vals.length ? Math.max(...vals) : 1;
+      let size = Math.max(1e-6, max - min);
+      min -= 0.08 * size;
+      max += 0.08 * size;
+      const x = (t) => 55 + (459 * t) / d.time.at(-1),
+        y = (v) => 158 - ((v - min) / (max - min)) * 141;
+      let svg =
+        '<svg class="chart" viewBox="0 0 535 193" aria-label="Time plot in minutes">';
+      for (let i = 0; i < 4; i++) {
+        let v = min + ((max - min) * i) / 3;
+        svg +=
+          '<path d="M55 ' +
+          y(v) +
+          'H514" stroke="#e1e9e9"/><text x="47" y="' +
+          (y(v) + 4) +
+          '" text-anchor="end" font-size="12" fill="#506768">' +
+          Number(v.toPrecision(3)) +
+          "</text>";
+      }
+      for (let i = 0; i < 5; i++) {
+        let t = (i * d.time.at(-1)) / 4;
+        svg +=
+          '<text x="' +
+          x(t) +
+          '" y="180" text-anchor="middle" font-size="12" fill="#506768">' +
+          clock(t) +
+          "</text>";
+      }
+      lines.forEach(([k, l, s = 1], i) => {
+        let path = "",
+          pen = false;
+        d[k].forEach((v, a) => {
+          if (v == null) {
+            pen = false;
+            return;
+          }
+          path +=
+            (pen ? "L" : "M") +
+            x(d.time[a]).toFixed(2) +
+            " " +
+            y(s * v).toFixed(2);
+          pen = true;
+        });
+        svg +=
+          '<path d="' +
+          path +
+          '" fill="none" stroke="' +
+          colors[i] +
+          '" stroke-width="' +
+          (i ? 1.6 : 2.1) +
+          '" ' +
+          (i > 0 ? 'stroke-dasharray="5 3"' : "") +
+          "/>";
+      });
+      $("plot" + j).innerHTML =
+        svg +
+        '<path id="cursor' +
+        j +
+        '" d="M0 11V159" stroke="#163c43" stroke-opacity=".65" stroke-dasharray="3 3"/></svg>';
+      $("plot" + j).firstChild.onclick = (e) => {
+        let b = e.currentTarget.getBoundingClientRect(),
+          t =
+            ((((e.clientX - b.left) * 535) / b.width - 55) / 459) *
+            d.time.at(-1);
+        let a = d.time.findIndex((v) => v >= t);
+        move(a < 0 ? n - 1 : a);
+      };
+    }
+    function move(i) {
+      index = i;
+      document.querySelector(".seek input").value = i;
+      $("stamp").innerText = clock(d.time[i]);
+      const v = (k) => d[k][i];
+      let items = pack
+        ? [
+            ["Estimated charge", 100 * v("soc"), "%", "Mean of 12 observers"],
+            [
+              "Estimated core",
+              v("core"),
+              "°C",
+              "Surface " + fmt(v("surface")) + " °C",
+            ],
+            [
+              "Bus voltage",
+              v("pack_v"),
+              "V",
+              fmt(v("pack_a"), 1) + " A · string current",
+            ],
+            [
+              "Bus power",
+              v("kw"),
+              "kW",
+              v("kw") < 0
+                ? "Regenerative braking"
+                : v("kw") > 0
+                  ? "Traction"
+                  : "Rest",
+            ],
+          ]
+        : thermal
+          ? [
+              ["Estimated core", v("core"), "°C", "Surface-corrected"],
+              ["Core sensor", v("target"), "°C", "Scoring reference"],
+              ["Surface sensor", v("surface"), "°C", "Observer input"],
+              ["Heat rate", v("heat"), "W", "Effective resistance model"],
+            ]
+          : [
+              ["Estimated charge", 100 * v("soc"), "%", "Voltage feedback"],
+              ["Coulomb counter", 100 * v("cc"), "%", "Integration only"],
+              ["Terminal voltage", v("voltage"), "V", "Cell measurement"],
+              ["Current", v("current"), "A", "Discharge positive"],
+            ];
+      $("values").innerHTML = items
+        .map(
+          ([l, x, u, a]) =>
+            '<div class="card"><h3>' +
+            l +
+            "</h3><b>" +
+            fmt(x, 2) +
+            " <i>" +
+            u +
+            "</i></b><small>" +
+            a +
+            "</small></div>",
+        )
+        .join("");
+      let graphic = "",
+        caption = "";
+      if (pack) {
+        let m = Array.from({ length: 12 }, (_, j) => v("m" + (j + 1))),
+          lo = Math.min(...m),
+          hi = Math.max(...m);
+        m.forEach((t, j) => {
+          let x = (j % 4) * 122 + 9,
+            y = Math.floor(j / 4) * 58 + 10;
+          let c = (t - lo) / Math.max(0.01, hi - lo);
+          graphic +=
+            '<g transform="translate(' +
+            x +
+            "," +
+            y +
+            ')"><rect x="2" y="4" width="112" height="46" rx="6" fill="#051f27"/><rect width="112" height="46" rx="6" fill="hsl(' +
+            (170 - c * 135) +
+            " 64% " +
+            (69 + c * 5) +
+            '%)"/><text x="9" y="17" font-size="11" fill="#164449">M' +
+            String(j + 1).padStart(2, "0") +
+            '</text><text x="9" y="36" font-weight="650" fill="#102f35" font-size="17">' +
+            fmt(t) +
+            '°</text><path d="M91 10V36M97 10V36M103 10V36" stroke="#102f35" stroke-opacity=".24" stroke-width="3"/></g>';
+        });
+        caption =
+          "Relative scale · coolest " +
+          fmt(lo) +
+          " °C → warmest " +
+          fmt(hi) +
+          " °C";
+      } else {
+        const vs = thermal
+          ? [
+              ["Core sensor", v("target")],
+              ["EKF core", v("core")],
+              ["Open loop", v("open_core")],
+              ["Surface", v("surface")],
+            ]
+          : [
+              ["Counter proxy", v("reference") * 100],
+              ["EKF", v("soc") * 100],
+              ["Coulomb", v("cc") * 100],
+            ];
+        vs.forEach(([l, b], j) => {
+          let y = 19 + j * 43;
+          graphic +=
+            '<text x="0" y="' +
+            (y + 12) +
+            '" fill="white" font-size="15">' +
+            l +
+            '</text><rect x="125" y="' +
+            y +
+            '" width="277" height="15" rx="4" fill="#33565a"/><rect x="125" y="' +
+            y +
+            '" width="' +
+            Math.max(0, (b / (thermal ? 35 : 100)) * 277) +
+            '" height="15" rx="4" fill="' +
+            ["#adb9fb", "#63e3c2", "#ffb370", "#f3f5ee"][j] +
+            '"/><text x="485" y="' +
+            (y + 12) +
+            '" font-size="15" fill="white" text-anchor="end">' +
+            fmt(b) +
+            (thermal ? "°C" : "%") +
+            "</text>";
+        });
+        caption = thermal
+          ? "The observer sees the surface sensor only."
+          : "Both estimators see the same current.";
+      }
+      $("graphic").innerHTML =
+        '<div class="row"><h2>' +
+        (pack
+          ? "Module core estimates"
+          : thermal
+            ? "Thermal states"
+            : "Charge comparison") +
+        '</h2><span class="tag">' +
+        (pack ? "12 × 18s50p" : r.split.toUpperCase()) +
+        '</span></div><svg viewBox="0 0 500 184">' +
+        graphic +
+        "</svg><small>" +
+        caption +
+        "</small>";
+      charts.forEach(({ lines }, j) => {
+        $("cursor" + j).setAttribute(
+          "transform",
+          "translate(" + (55 + (459 * d.time[i]) / d.time.at(-1)) + ",0)",
+        );
+        $("key" + j).innerHTML = lines
+          .map(
+            ([k, l, s = 1], a) =>
+              '<span style="--c:' +
+              colors[a] +
+              '">' +
+              l +
+              " <b>" +
+              fmt(v(k) == null ? null : v(k) * s, 3) +
+              "</b></span>",
+          )
+          .join("");
+      });
+    }
+    function toggle() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        $("play").innerText = "Play";
+        return;
+      }
+      if (index === n - 1) move(0);
+      $("play").innerText = "Pause";
+      timer = setInterval(() => {
+        move(Math.min(n - 1, index + Math.ceil(n / 300)));
+        if (index === n - 1) toggle();
+      }, 90);
+    }
+    function bench() {
+      const cols = ["soc_pp", "cc_pp", "core_c", "open_c", "voltage_mv"];
+      root.innerHTML =
+        '<div class="lead"><div class="over">Full-resolution scores</div><h1>Benchmark ledger</h1><p>Compare root mean squared errors. Smaller values mean closer agreement with the reference. Select any run to inspect it.</p></div><div class="row"><select id="split" aria-label="Subset" onchange="tabulate()"><option value="">All runs</option>' +
+        [...new Set(keys.map((k) => D.results[k].split))]
+          .map((x) => "<option>" + x + "</option>")
+          .join("") +
+        '</select><small>pp = percentage points &nbsp; · &nbsp; — = unavailable</small></div><div id="ledger"></div><div class="card note"><h2>How to read the evidence</h2><p>CALCE measures cell voltage. Its charge reference comes from current counters, so a clean Coulomb counter has an advantage. Stress runs use an initial −10 pp error and +25 mA bias. Oxford HEV 2 tests a separately fitted two-state model against a core sensor. The pack uses simulated reference states and assumed cooling. Only compare methods within the same run.</p></div>';
+      window.tabulate = () => {
+        const subset = keys.filter(
+          (k) => !$("split").value || D.results[k].split === $("split").value,
+        );
+        $("ledger").innerHTML =
+          '<div class="card scroll note"><table><thead><tr>' +
+          [
+            "Run",
+            "Split",
+            "Samples",
+            "EKF pp",
+            "CC pp",
+            "EKF °C",
+            "Open °C",
+            "Prior mV",
+            "Mean NIS",
+          ]
+            .map((s) => "<th>" + s + "</th>")
+            .join("") +
+          "</tr></thead><tbody>" +
+          subset
+            .map((k) => {
+              let a = D.results[k];
+              return (
+                '<tr><td><button data-key="' +
+                k +
+                '" onclick="go(0,this.dataset.key)">' +
+                title(k) +
+                "</button></td><td>" +
+                a.split +
+                "</td><td>" +
+                a.n +
+                "</td>" +
+                cols
+                  .map((c) => "<td>" + fmt(a[c]?.rmse, 3) + "</td>")
+                  .join("") +
+                "<td>" +
+                fmt(a.nis_mean, 3) +
+                "</td></tr>"
+              );
+            })
+            .join("") +
+          "</tbody></table></div>";
+      };
+      tabulate();
+    }
+    function lab() {
+      const C = D.cell;
+      root.innerHTML =
+        '<div class="lead"><div class="over">Interactive calculations</div><h1>Inside the model</h1><p>Change the inputs to explore the fitted CALCE circuit and the assumed thermal network. These calculations are independent of the saved replays.</p></div><div class="grid lab">' +
+        '<div class="card"><h2>01 &nbsp; Charge and equilibrium voltage</h2><p>Piecewise linear map fitted to DST at 25 °C. A shallower slope gives weaker voltage clues about charge.</p><div id="curve"></div>' +
+        slider("z", "State of charge", 5, 80, 55, 1) +
+        '<p id="zv"></p></div>' +
+        '<div class="card"><h2>02 &nbsp; Terminal voltage under load</h2><p>A constant-current step starts from zero polarisation. The ohmic drop is immediate. The RC branch responds more slowly.</p><svg viewBox="0 0 440 114" fill="none" stroke="#11786c" stroke-width="2.5"><path d="M18 62H44M90 62H124l6 -8 10 16 10 -16 10 16 10 -16 6 8H230V32H257l6 -8 10 16 10 -16 10 16 10 -16 6 8H337V62H420M230 62V92H277M291 92H337V62M277 79V105M291 79V105"/><circle cx="67" cy="62" r="23"/><g fill="#193b42" stroke="none" font-size="14" text-anchor="middle"><text x="67" y="67">OCV</text><text x="149" y="39">R₀</text><text x="282" y="16">R₁</text><text x="283" y="73">C₁</text><text x="391" y="45">Vₜ</text></g></svg>' +
+        slider("ii", "Cell current (A)", -2, 5, 3, 0.1) +
+        slider("sec", "Elapsed seconds", 0, 120, 24, 1) +
+        '<p id="drop"></p></div>' +
+        '<div class="card"><h2>03 &nbsp; Heat transfer</h2><p>Core and surface exchange heat through a thermal resistance. Move the temperatures to reverse the flow. Heat generation uses the circuit above at 25 °C.</p><div id="heat"></div>' +
+        slider("tc", "Core (°C)", 10, 50, 35, 1) +
+        slider("ts", "Surface (°C)", 10, 50, 32, 1) +
+        '<p id="therm"></p></div>' +
+        '<div class="card"><h2>04 &nbsp; One EKF correction</h2><p>Scalar illustration with known RC voltage and resistance. Raising sensor uncertainty reduces the correction. The production of replay scores uses the full covariance matrix.</p>' +
+        slider("noise", "Voltage uncertainty (mV)", 1, 60, 12, 1) +
+        slider("res", "Voltage innovation (mV)", -60, 60, 15, 1) +
+        '<div id="corr"></div><p id="gain"></p></div>' +
+        '<div class="card"><h2>05 &nbsp; Series and parallel</h2><p>Series cells add voltage. Parallel cells share current. This ideal calculation uses 3.7 V and 2 Ah per cell.</p>' +
+        slider("ns", "Series", 100, 240, 216, 1) +
+        slider("np", "Parallel", 10, 100, 50, 1) +
+        '<div id="topo"></div><p id="spec"></p></div>' +
+        '<div class="card"><h2>06 &nbsp; Coulomb counting drift</h2><p>A persistent measurement offset accumulates even when the true current is zero. The example is unconstrained before any output clipping.</p>' +
+        slider("bias", "Current offset (mA)", -100, 100, 25, 1) +
+        slider("hours", "Hours", 0, 10, 4, 0.5) +
+        '<div id="drift"></div><p id="cc"></p></div></div>';
+      compute();
+    }
+    function slider(k, l, a, b, v, s) {
+      return (
+        "<label>" +
+        l +
+        ' <strong id="' +
+        k +
+        'o"></strong><input type="range" min="' +
+        a +
+        '" max="' +
+        b +
+        '" step="' +
+        s +
+        '" id="' +
+        k +
+        '" value="' +
+        v +
+        '" oninput="compute()"></label>'
+      );
+    }
+    function compute() {
+      const [z, i, t, c, s, noise, res, ns, np, bias, hours] = [
+        "z",
+        "ii",
+        "sec",
+        "tc",
+        "ts",
+        "noise",
+        "res",
+        "ns",
+        "np",
+        "bias",
+        "hours",
+      ].map((k) => {
+        let v = +$(k).value;
+        $(k + "o").textContent = v;
+        return v;
+      });
+      const { volts: v, knots: x, r0, r1, tau, rcs, rsa, cc, cs } = D.cell;
+      let a = Math.max(
+        1,
+        x.findIndex((y) => y >= z / 100),
+      );
+      if (z === 80) a = x.length - 1;
+      let slope = (v[a] - v[a - 1]) / (x[a] - x[a - 1]),
+        ocv = v[a] + slope * (z / 100 - x[a]),
+        vp = i * r1 * (1 - Math.exp(-t / tau)),
+        q = i * i * r0 + (vp * vp) / r1,
+        flow = (c - s) / rcs,
+        loss = (s - 25) / rsa;
+      function plot(points, label, mark) {
+        return (
+          '<svg viewBox="0 0 420 157"><path d="M26 10V128H404" stroke="#b8ccca" fill="none"/><polyline points="' +
+          points
+            .map(([x, y]) => 26 + 375 * x + "," + (128 - 114 * y))
+            .join(" ") +
+          '" stroke="#007467" stroke-width="3" fill="none"/>' +
+          (mark
+            ? '<circle cx="' +
+              (26 + 375 * mark[0]) +
+              '" cy="' +
+              (128 - 114 * mark[1]) +
+              '" r="6" fill="#ea6624"/>'
+            : "") +
+          '<text x="214" y="149" font-size="13" text-anchor="middle" fill="#466467">' +
+          label +
+          "</text></svg>"
+        );
+      }
+      $("curve").innerHTML = plot(
+        x.map((u, j) => [(u - 0.05) / 0.75, (v[j] - 3.4) / 0.6]),
+        "5% → 80% charge  /  3.4 → 4.0 V",
+        [(z - 5) / 75, (ocv - 3.4) / 0.6],
+      );
+      $("zv").innerHTML =
+        "<strong>" +
+        fmt(ocv, 3) +
+        " V</strong> · slope " +
+        fmt(slope * 10) +
+        " mV per percentage point";
+      $("drop").innerHTML =
+        fmt(ocv, 3) +
+        " − (" +
+        fmt(i * r0, 3) +
+        ") − (" +
+        fmt(vp, 3) +
+        ") = <strong>" +
+        fmt(ocv - i * r0 - vp, 3) +
+        " V</strong>";
+      $("heat").innerHTML =
+        '<svg viewBox="0 0 420 94"><g text-anchor="middle" font-size="14" fill="#123c42">' +
+        [c, s, 25]
+          .map(
+            (b, j) =>
+              '<circle cx="' +
+              (55 + 155 * j) +
+              '" cy="46" r="42" fill="' +
+              ["#fdd8ad", "#d0ece6", "#dce6f7"][j] +
+              '"/><text x="' +
+              (55 + 155 * j) +
+              '" y="41">' +
+              ["Core", "Surface", "Air"][j] +
+              '</text><text x="' +
+              (55 + 155 * j) +
+              '" y="61">' +
+              b +
+              "°C</text>",
+          )
+          .join("") +
+        '<text x="132" y="50" font-size="28">' +
+        (flow > 0 ? "→" : flow < 0 ? "←" : "=") +
+        '</text><text x="287" y="50" font-size="28">' +
+        (loss > 0 ? "→" : loss < 0 ? "←" : "=") +
+        "</text></g></svg>";
+      $("therm").innerHTML =
+        "Heat " +
+        fmt(q) +
+        " W · core to skin " +
+        fmt(flow) +
+        " W<br>Rates <strong>" +
+        fmt((q - flow) / cc, 3) +
+        " °C/s</strong> core · " +
+        fmt((flow - loss) / cs, 3) +
+        " °C/s surface";
+      let gain =
+          (0.05 ** 2 * slope) / ((0.05 * slope) ** 2 + (noise / 1000) ** 2),
+        post = z + (gain * res) / 10;
+      $("corr").innerHTML =
+        "<p>Prior &nbsp; " +
+        z +
+        '% <progress max="100" value="' +
+        z +
+        '"></progress></p><p>Updated &nbsp; ' +
+        fmt(post) +
+        '% <progress max="100" value="' +
+        post +
+        '"></progress></p>';
+      $("gain").innerHTML =
+        "Prior σ = 5 pp · gain " +
+        fmt(gain, 3) +
+        " per V<br>Unclipped correction <strong>" +
+        fmt(post - z) +
+        " pp</strong>";
+      $("topo").innerHTML =
+        '<progress max="24000" value="' +
+        ns * np +
+        '"></progress> ' +
+        (ns * np).toLocaleString("en-US") +
+        " cells";
+      $("spec").innerHTML =
+        "<strong>" +
+        fmt(ns * 3.7, 1) +
+        " V · " +
+        2 * np +
+        " Ah · " +
+        fmt((ns * 3.7 * 2 * np) / 1000) +
+        " kWh</strong> nominal";
+      $("drift").innerHTML = plot(
+        [
+          [0, 0.5],
+          [hours / 10, 0.5 - (bias * hours) / 2000],
+        ],
+        "0 → 10 h  /  −50 to +50 pp",
+        [hours / 10, 0.5 - (bias * hours) / 2000],
+      );
+      $("cc").innerHTML =
+        "Signed charge error <strong>" +
+        fmt((-bias * hours) / 20) +
+        " pp</strong> at " +
+        hours +
+        " h";
+    }
+    go(0);
+  </script>
+</html>

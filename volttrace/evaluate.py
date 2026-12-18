@@ -15,6 +15,7 @@ def replay(d, cell, start, stress):
     initial = start / 100 - (0.1 if stress else 0)
     ekf = Observer(cell, initial, 25.0)
     cc = initial
+    free = ekf.x.copy()
     last = d.time.iloc[0]
     rows = []
     for t, i, v in (
@@ -27,7 +28,10 @@ def replay(d, cell, start, stress):
         row = ekf.update(dt, im, 25.0, v)
         for col in ["core", "skin"]:
             row.pop(col)
-        row.update(time=t, current=im, voltage=v, cc=cc)
+        free, _ = cell.step(free, im, 25.0, dt)
+        row.update(
+            time=t, current=im, voltage=v, cc=cc, free_v=cell.observe(free, im)[0][0]
+        )
         rows.append(row)
     out = pd.DataFrame(rows)
     out["reference"] = d.reference.to_numpy()[1:]
@@ -52,6 +56,8 @@ def summarize(d):
     for field, ref, scale, key in [
         ("soc", "reference", 100, "soc_pp"),
         ("cc", "reference", 100, "cc_pp"),
+        ("cc_raw", "reference", 100, "raw_cc_pp"),
+        ("free_v", "voltage", 1000, "free_mv"),
         ("core", "target", 1, "core_c"),
         ("open_core", "target", 1, "open_c"),
         ("pred_v", "voltage", 1000, "voltage_mv"),
@@ -83,6 +89,9 @@ def run(out, folder=None, fit=None, scenarios=None, seconds=1200, seed=42):
 
     def save(key, d, split):
         print(key, flush=True)
+        if "cc" in d:
+            d["cc_raw"] = d.cc
+            d["cc"] = d.cc.clip(0, 1)
         d.to_csv(out / (key + ".csv"), index=False, float_format="%.10g")
         results[key] = dict(split=split, **summarize(d))
 
