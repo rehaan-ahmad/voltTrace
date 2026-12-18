@@ -1,0 +1,22 @@
+{
+  "SP2_25C_BJDST.zip": {
+    "url": "https://web.calce.umd.edu/batteries/data/SP2_25C_BJDST.zip",
+    "sha256": "df372646a75f495186a58c3f549baecf86e70e0478bf55a97e122bab10f5bf21"
+  },
+  "SP2_25C_DST.zip": {
+    "url": "https://web.calce.umd.edu/batteries/data/SP2_25C_DST.zip",
+    "sha256": "3d3a90a67574c336eca9d097a5f139aaad70e7fa3106078079da9cd11d1b3661"
+  },
+  "SP2_25C_FUDS.zip": {
+    "url": "https://web.calce.umd.edu/batteries/data/SP2_25C_FUDS.zip",
+    "sha256": "e2ce8e4626c4263cb8758c9488cec66d31c04a9d11465c14e668428cead1e053"
+  },
+  "SP2_25C_US06.zip": {
+    "url": "https://web.calce.umd.edu/batteries/data/SP2_25C_US06.zip",
+    "sha256": "cedf99281bad6c1f17a879d614f867451cf5994bad0f66d30c56290c1f6bb3fb"
+  },
+  "oxford.zip": {
+    "url": "https://codeload.github.com/robert-richardson/EKF-Battery-Impedance-Temperature/zip/194919b94b45f66309475bc88aa8e8826eb603bb",
+    "sha256": "7df55195ccf73b555e27182d8afd5fd0ba276c4e6230f1f5350d0ff8e2834622"
+  }
+}
