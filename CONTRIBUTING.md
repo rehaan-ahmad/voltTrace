@@ -36,3 +36,9 @@ git push origin v1.0.0
 ```
 
 Review repository visibility and choose an appropriate code license before inviting reuse. Keep source attribution with the research documentation. Review dataset redistribution terms before posting any dashboard containing source samples. Use semantic versions for future tags. Record model, benchmark and data changes in [CHANGELOG.md](CHANGELOG.md).
+
+## Deploy the simulator on Vercel
+
+Import the GitHub repository with the root directory set to `./` and the framework preset set to **Other**. Leave the install, build and output overrides disabled so Vercel uses `vercel.json`. No environment variables or experimental datasets are required.
+
+The build generates `runs/site/index.html` and `runs/site/simulator.html` from simulated data. After deployment, open the homepage, select **Sensor loss**, and confirm that `/simulator.html#dropout` opens the dropout scenario. Select **VoltTrace** to return home.
