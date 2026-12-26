@@ -1,46 +1,66 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#091719">
 <title>VoltTrace | EV battery simulation lab</title>
 <meta name="description" content="Explore an 800 V battery simulation. Compare two charge gauges, inspect 12 module temperatures and replay eight driving conditions.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%237af3ca'/%3E%3Cpath d='M6 12L15 29L23 11M17 29L25 12L29 21H35' fill='none' stroke='%23092822' stroke-width='3.3'/%3E%3C/svg%3E">
+<meta property="og:title" content="VoltTrace | EV battery simulation lab">
+<meta property="og:description" content="Explore an 800 V battery simulation. Compare two charge gauges, inspect 12 module temperatures and replay eight driving conditions.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://volt-trace-one.vercel.app/">
+<meta property="og:image" content="https://volt-trace-one.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="VoltTrace">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="VoltTrace | EV battery simulation lab">
+<meta name="twitter:description" content="Explore an 800 V battery simulation. Compare two charge gauges, inspect 12 module temperatures and replay eight driving conditions.">
+<meta name="twitter:image" content="https://volt-trace-one.vercel.app/og.png">
 <style>
+*:focus-visible{outline:3px solid #7af3ca;outline-offset:2px}
 *{box-sizing:border-box}
-body{margin:0;background:#091719;color:#f0f8f6;font:16px/1.55 system-ui,sans-serif}
+body{margin:0;background:#091719;color:#f0f8f6;font:16px/1.6 system-ui,sans-serif}
 header,main,footer{width:min(1180px,90%);margin:auto}
-header,nav,footer,.row,.brand{display:flex;align-items:center;justify-content:space-between;gap:20px}
-header,footer{padding:24px 0;font-size:14px}
+header,nav,footer,.row,.brand{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+header{padding:26px 0 20px;font-size:14px;border-bottom:1px solid #1c3a3d}
 .brand{font-size:22px;letter-spacing:-1px;font-weight:750;gap:10px}
 a{color:inherit;text-decoration:none}
 a:hover,small,b{color:#7af3ca}
-section,footer{border-top:1px solid #2b4144}
-section{padding:64px 0}
+section{border-top:1px solid #2b4144}
+section{padding:70px 0}
+section:first-of-type{border-top:none;padding-top:56px}
 .hero,.study{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:6%}
-.hero{padding:clamp(42px,7vw,100px) 0}
+.hero{padding:clamp(44px,7vw,110px) 0 60px}
 h1,h2{font-weight:600;letter-spacing:-.055em;line-height:1.06;margin:20px 0}
-h1{font-size:clamp(48px,5.8vw,82px)}
+h1{font-size:clamp(50px,6vw,90px);background:linear-gradient(135deg,#f0f8f6 60%,#7af3ca);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 h2{font-size:clamp(32px,3.5vw,48px)}
 p,footer,nav{color:#b2c8c9}
-p{max-width:51ch}
+p{max-width:54ch}
 small,.row,output{font:13px/1.6 ui-monospace,monospace}
-small{letter-spacing:1.5px;text-transform:uppercase}
-.cta{display:inline-block;background:#7af3ca;color:#092822;border-radius:8px;font-weight:700;padding:15px 22px;margin-top:16px}
-.cta:hover{background:white;color:#092822}
-figure{margin:0;border:1px solid #335258;border-radius:20px;padding:5%;background:radial-gradient(ellipse at center,#224849,#102528 75%)}
+small{letter-spacing:1.6px;text-transform:uppercase;color:#8fb3b4}
+.cta{display:inline-flex;align-items:center;gap:10px;background:#7af3ca;color:#092822;border-radius:10px;font-weight:700;padding:16px 24px;margin-top:18px;box-shadow:0 10px 30px rgba(122,243,202,0.25)}
+.cta:hover{background:#dffea8;color:#091b16;transform:translateY(-2px)}
+figure{margin:0;border:1px solid #335258;border-radius:22px;padding:6%;background:radial-gradient(ellipse at center,#224849,#0b2326 70%);box-shadow:0 20px 50px rgba(0,0,0,0.35)}
 #pack{width:100%;display:block}
-input{width:100%;accent-color:#7af3ca;cursor:pointer;margin:14px 0}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:36px}
-.grid a{background:#112629;border:1px solid #2a4346;padding:22px;border-radius:12px;font-size:19px;font-weight:600}
-.grid a:hover{border-color:#7af3ca}
-.grid p{font-size:15px;font-weight:400;margin:8px 0}
-.grid b{float:right}
-table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+input{width:100%;accent-color:#7af3ca;cursor:pointer;margin:14px 0;appearance:none;height:8px;border-radius:4px;background:#2b4144}
+input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:#7af3ca;cursor:pointer;box-shadow:0 0 0 4px rgba(122,243,202,0.2)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
+.grid a{display:flex;flex-direction:column;background:#112629;border:1px solid #2a4346;padding:24px;border-radius:14px;text-decoration:none;transition:transform .18s,border-color .18s}
+.grid a:hover{transform:translateY(-4px);border-color:#7af3ca}
+.grid a b{font-size:20px;margin-bottom:8px;color:#f0f8f6}
+.grid a b::before{content:"↗ ";color:#7af3ca;margin-right:6px}
+.grid p{font-size:14.5px;font-weight:400;color:#b2c8c9;margin:8px 0 0;line-height:1.5}
+table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums;margin-top:10px}
 th,td{padding:16px 6px;border-bottom:1px solid #335258}
 th:first-child{text-align:left}
-caption{text-align:left;color:#b2c8c9;font-size:14px}
+caption{text-align:left;color:#b2c8c9;font-size:14px;margin-bottom:8px;letter-spacing:1.4px;text-transform:uppercase}
 @media(max-width:880px){.hero,.study{grid-template-columns:1fr;gap:36px}.grid{grid-template-columns:1fr 1fr}header,footer{flex-wrap:wrap}}
-@media(max-width:520px){.grid{grid-template-columns:1fr}nav{width:100%}.row,small{font-size:11px}section{padding:40px 0}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}nav{width:100%}.row,small{font-size:11px}section{padding:48px 0}}
 </style>
+</head>
 <header>
 <div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#7af3ca"/><path d="M6 12L15 29L23 11M17 29L25 12L29 21H35" fill="none" stroke="#092822" stroke-width="3.3"/></svg>VoltTrace</div>
 <nav><a href="#runs">Scenarios</a><a href="#research">Research</a><a href="https://github.com/rehaan-ahmad/voltTrace">GitHub ↗</a></nav>
@@ -66,14 +86,14 @@ caption{text-align:left;color:#b2c8c9;font-size:14px}
 <h2>Choose a test drive</h2>
 <p>Each replay covers 20 simulated minutes. Select a point on a chart to inspect the pack. Open Model lab to change the current.</p>
 <div class="grid">
-<a href="simulator.html#nominal"><b>↗</b>Nominal<p>Start with correct inputs at 25 °C.</p></a>
-<a href="simulator.html#recovery"><b>↗</b>Recovery<p>Start 10 percentage points low.</p></a>
-<a href="simulator.html#cold"><b>↗</b>Cold start<p>Reduce the ambient temperature to 0 °C.</p></a>
-<a href="simulator.html#hot"><b>↗</b>Hot start<p>Raise the ambient temperature to 45 °C.</p></a>
-<a href="simulator.html#dropout"><b>↗</b>Sensor loss<p>Lose voltage and surface readings for 120 seconds.</p></a>
-<a href="simulator.html#aging"><b>↗</b>Aging<p>Reduce cell capacity to 86%.</p></a>
-<a href="simulator.html#cooling"><b>↗</b>Cooling fault<p>Double the thermal resistance to ambient air.</p></a>
-<a href="simulator.html#overload"><b>↗</b>Overload<p>Request 2.5 times the usual power.</p></a>
+<a href="simulator.html#nominal"><b>Nominal</b><p>Start with correct inputs at 25 °C.</p></a>
+<a href="simulator.html#recovery"><b>Recovery</b><p>Start 10 percentage points low.</p></a>
+<a href="simulator.html#cold"><b>Cold start</b><p>Reduce the ambient temperature to 0 °C.</p></a>
+<a href="simulator.html#hot"><b>Hot start</b><p>Raise the ambient temperature to 45 °C.</p></a>
+<a href="simulator.html#dropout"><b>Sensor loss</b><p>Lose voltage and surface readings for 120 seconds.</p></a>
+<a href="simulator.html#aging"><b>Aging</b><p>Reduce cell capacity to 86%.</p></a>
+<a href="simulator.html#cooling"><b>Cooling fault</b><p>Double the thermal resistance to ambient air.</p></a>
+<a href="simulator.html#overload"><b>Overload</b><p>Request 2.5 times the usual power.</p></a>
 </div>
 </section>
 <section class="study" id="research">

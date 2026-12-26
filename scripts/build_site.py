@@ -44,10 +44,12 @@ def build(folder):
             raise ValueError(f"Missing link for {name}")
     out = Path("runs/site")
     out.mkdir(parents=True, exist_ok=True)
-    if any(p.name not in {"index.html", "simulator.html"} for p in out.iterdir()):
+    allowed = {"index.html", "simulator.html", "og.png"}
+    if any(p.name not in allowed for p in out.iterdir()):
         raise ValueError("Unexpected files in public output")
     (out / "index.html").write_text(page.replace("/*FRAMES*/[]", json.dumps(frames)))
     (out / "simulator.html").write_text(dashboard)
+    (out / "og.png").write_bytes(Path("site/og.png").read_bytes())
 
 
 if __name__ == "__main__":
